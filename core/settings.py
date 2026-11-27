@@ -31,6 +31,8 @@ DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '.vercel.app']
 
+CSRF_TRUSTED_ORIGINS = ['https://*.vercel.app']
+
 
 # Application definition
 
@@ -88,6 +90,7 @@ DATABASES = {
         'PORT': os.environ.get('MYSQL_PORT', '3306'),
         'OPTIONS': {
             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+            'ssl': {'ssl_mode': 'PREFERRED'},
         },
     }
 }
