@@ -1,0 +1,17 @@
+:root { --ink: #090b0d; --panel: #15191d; --acid: #ffbd26; }
+* { box-sizing: border-box; }
+body { background: var(--ink); color: #f4f6f8; min-height: 100vh; font-family: Inter, system-ui, sans-serif; }
+.navbar { height: 72px; }
+.event-card, .login-card, .dark-modal { background: var(--panel); border: 1px solid #30363b; box-shadow: 8px 8px 0 #050607; }
+.event-card { border-radius: 2px; transition: transform .15s ease, border-color .15s ease; }
+.event-card:hover { transform: translateY(-4px); border-color: var(--acid); }
+.status-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #57d68d; box-shadow: 0 0 12px #57d68d; }
+.dark-input { max-width: 320px; background: #101316; border: 1px solid #454b50; color: #fff; }
+.dark-input:focus { background: #101316; border-color: var(--acid); color: #fff; box-shadow: 0 0 0 .2rem rgba(255,189,38,.15); }
+dt { color: var(--acid); text-transform: uppercase; }
+dd { color: #d5d9dc; }
+.login-page { display: grid; place-items: center; }
+.login-shell { width: min(460px, calc(100% - 32px)); }
+.login-card { margin-top: 24px; padding: 36px; }
+.dark-modal { color: #fff; }
+.modal-header { border-color: #30363b; }

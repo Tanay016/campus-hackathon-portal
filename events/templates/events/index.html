@@ -1,0 +1,115 @@
+{% load static %}
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Hackathon Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'events/css/style.css' %}">
+</head>
+<body class="bg-black text-light">
+  <nav class="navbar navbar-dark bg-black border-bottom border-secondary px-4">
+    <a class="navbar-brand fw-bold text-warning" href="{% url 'events:dashboard' %}">CAMPUS//HACK</a>
+    <div>
+      {% if user.is_authenticated %}
+        <span class="text-light me-3 small">Operator: <strong>{{ user.username }}</strong></span>
+        <a class="btn btn-outline-light btn-sm" href="{% url 'events:logout' %}">Logout</a>
+      {% else %}
+        <a class="btn btn-outline-light btn-sm me-2" href="{% url 'events:login' %}">Login</a>
+        <a class="btn btn-warning btn-sm fw-bold" href="{% url 'events:signup' %}">Sign Up</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <main class="container py-5">
+    <header class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <p class="text-warning text-uppercase small mb-1">Live operations</p>
+        <h1 class="display-5 fw-bold mb-0">Event Dashboard</h1>
+      </div>
+      <div class="d-flex gap-2">
+        <select id="category-filter" class="form-select dark-input bg-dark text-light border-secondary">
+          <option value="ALL">All Categories</option>
+          <option value="HACKATHON">Hackathon</option>
+          <option value="WORKSHOP">Workshop</option>
+          <option value="CONTEST">Coding Contest</option>
+        </select>
+        <input id="event-search" class="form-control dark-input bg-dark text-light border-secondary" type="search" placeholder="Search live events...">
+      </div>
+    </header>
+
+    <div id="alert-area"></div>
+
+    <section id="event-grid" class="row g-4">
+      {% for event in events %}
+      <article class="col-md-6 col-lg-4" data-event-title="{{ event.title|lower }}">
+        <div class="event-card bg-dark border border-secondary rounded h-100 p-4 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="badge bg-warning text-dark">{{ event.get_category_display }}</span>
+            <small class="text-secondary">Max Team: {{ event.max_team_size }}</small>
+          </div>
+          <h2 class="h4 mt-3">{{ event.title }}</h2>
+          <p class="text-secondary small">{{ event.description|truncatewords:24 }}</p>
+          <dl class="small mt-auto">
+            <dt class="text-secondary">Venue</dt><dd>{{ event.venue }}</dd>
+            <dt class="text-secondary">Starts</dt><dd>{{ event.event_date|date:"M j, Y · H:i" }}</dd>
+          </dl>
+          <button class="btn btn-warning fw-bold register-button w-100"
+                  data-event-id="{{ event.id }}"
+                  data-event-title="{{ event.title }}">Register</button>
+          <button class="btn btn-outline-light w-100 mt-2 leaderboard-button"
+                  data-event-id="{{ event.id }}">Leaderboard</button>
+        </div>
+      </article>
+      {% empty %}
+      <p class="text-secondary">No active events are currently listed. Add events from <code>/admin</code>.</p>
+      {% endfor %}
+    </section>
+  </main>
+
+  <!-- Team Registration Modal -->
+  <div class="modal fade" id="registerModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark border-secondary">
+        <div class="modal-header border-secondary">
+          <h2 class="modal-title fs-5" id="registerModalTitle">Register Team</h2>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="register-form">
+            <input type="hidden" id="register-event-id">
+            <label class="form-label" for="team-name">Team Name</label>
+            <input class="form-control bg-black text-light border-secondary mb-3" id="team-name" name="team_name" minlength="3" required placeholder="e.g., The NightFarers">
+            <button class="btn btn-warning fw-bold w-100" type="submit">Confirm Team Registration</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Leaderboard Modal -->
+  <div class="modal fade" id="leaderboardModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content dark-modal bg-dark border-secondary">
+        <div class="modal-header border-secondary">
+          <h2 class="modal-title fs-5" id="leaderboardModalTitle">Leaderboard</h2>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <ol id="leaderboard-list" class="mb-0"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.CSRF_TOKEN = '{{ csrf_token }}';
+    window.IS_AUTHENTICATED = {{ user.is_authenticated|yesno:"true,false" }};
+    window.LOGIN_URL = "{% url 'events:login' %}";
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="{% static 'events/js/app.js' %}"></script>
+</body>
+</html>
